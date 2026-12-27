@@ -1,0 +1,7 @@
+{
+  "teacher": { "teacher_code": "1", "username": "ครูตัวอย่าง", "classroom": "3/2", "password": "123456789" },
+  "children": [
+    { "child_name": "ด.ช. ตัวอย่าง หนึ่ง", "child_nickname": "หนึ่ง", "child_weight": 18.5, "child_height": 112, "child_age": 6 },
+    { "child_name": "ด.ญ. ตัวอย่าง สอง", "child_nickname": "สอง", "child_weight": 16.2, "child_height": 108, "child_age": 6 }
+  ]
+}
