@@ -7,12 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "dotenv -e .env.test -- vitest run",
-    "db:seed": "tsx prisma/seed.ts"
+    "test": "dotenv-cli -e .env.test -- vitest run",
+    "db:seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
     "jose": "^6.3.1",
     "next": "16.5.3",
     "react": "19.3.1",
