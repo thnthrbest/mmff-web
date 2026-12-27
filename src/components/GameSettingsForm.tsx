@@ -19,7 +19,7 @@ export default function GameSettingsForm({ action, game }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} noValidate className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm">
         ชื่อเกม
         <input name="game_name" defaultValue={game.game_name} className={inputClass} />

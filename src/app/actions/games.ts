@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ZodError } from "zod";
 import { updateGame } from "@/lib/games";
@@ -33,5 +34,6 @@ export async function updateGameAction(
 
   const game = await updateGame(gameId, parsed.data);
   if (!game) return { error: "ไม่พบเกม" };
+  revalidatePath("/settings/games");
   return { saved: true };
 }
