@@ -12,3 +12,11 @@ export async function getSkillSumsForDate(
   });
   return sumSkills(rows.map((r) => r.game));
 }
+
+export function listPlaysForDate(childId: number, ymd: string) {
+  return prisma.play.findMany({
+    where: { child_id: childId, play_date: toDateOnly(ymd) },
+    include: { game: { select: { game_name: true } } },
+    orderBy: { play_id: "asc" },
+  });
+}

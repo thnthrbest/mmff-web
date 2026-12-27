@@ -8,7 +8,7 @@ export default function SkillChart({ parts }: { parts: number[] }) {
 
   return (
     <>
-      <div className="h-72 w-full">
+      <div className="h-72 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <XAxis dataKey="name" />

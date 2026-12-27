@@ -10,6 +10,7 @@ export default function DatePicker({ value }: { value: string }) {
     <label className="flex items-center gap-2 text-sm">
       เลือกวันที่
       <input
+        key={value}
         type="date"
         defaultValue={value}
         onChange={(event) => {

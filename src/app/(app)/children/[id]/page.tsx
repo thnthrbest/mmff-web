@@ -4,7 +4,7 @@ import DatePicker from "@/components/DatePicker";
 import SkillChart from "@/components/SkillChart";
 import { getChild } from "@/lib/children";
 import { isValidDateParam, todayBangkok } from "@/lib/date";
-import { getSkillSumsForDate } from "@/lib/plays";
+import { getSkillSumsForDate, listPlaysForDate } from "@/lib/plays";
 import { getSession } from "@/lib/session";
 
 export default async function ChildPage({
@@ -25,6 +25,7 @@ export default async function ChildPage({
   const child = await getChild(session.userId, childId);
   if (!child) notFound();
   const sums = await getSkillSumsForDate(child.child_id, ymd);
+  const plays = await listPlaysForDate(child.child_id, ymd);
 
   return (
     <section className="flex flex-col gap-4">
@@ -60,6 +61,37 @@ export default async function ChildPage({
       </dl>
       <DatePicker value={ymd} />
       <SkillChart parts={sums} />
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xl font-semibold">ประวัติการเล่นวันนั้น</h2>
+        {plays.length === 0 ? (
+          <p className="text-sm text-zinc-600">วันนี้ยังไม่มีการเล่น</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-zinc-200">
+                <th scope="col" className="py-2">
+                  เกม
+                </th>
+                <th scope="col" className="py-2">
+                  คะแนน
+                </th>
+                <th scope="col" className="py-2">
+                  เวลา (วินาที)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {plays.map((play) => (
+                <tr key={play.play_id} className="border-b border-zinc-100">
+                  <td className="py-2">{play.game.game_name}</td>
+                  <td className="py-2">{play.score}</td>
+                  <td className="py-2">{play.time_spent}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
       <Link href="/children" className="text-sm underline">
         กลับหน้าจัดการเด็ก
       </Link>
