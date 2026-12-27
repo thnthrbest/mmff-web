@@ -4,6 +4,7 @@ out/
 build/
 .vercel/
 .env
+.env.test
 .env.local
 .env*.local
 prisma/seed-data.local.json

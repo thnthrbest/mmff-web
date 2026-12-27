@@ -1,0 +1,14 @@
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: mmffroot
+      MYSQL_DATABASE: mmff
+      MYSQL_USER: mmff
+      MYSQL_PASSWORD: mmff
+    ports: ["3306:3306"]
+    volumes:
+      - mmff-db:/var/lib/mysql
+      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  mmff-db: {}
