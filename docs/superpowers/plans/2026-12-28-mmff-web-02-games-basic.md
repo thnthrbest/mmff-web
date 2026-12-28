@@ -201,7 +201,7 @@ export async function recordPlayAction(
   - `type WallState = { now: number; endsAt: number; nextSpawnAt: number; nextId: number; objects: WallObject[]; score: number; hearts: number; finished: boolean }`
   - `createWallState(now): WallState` (`hearts = WALL_HEARTS`, `nextSpawnAt = now`, `nextId = 1`)
   - `tickWall(state, now, joints: { x: number; y: number }[], rng = Math.random): { state: WallState; events: ("point" | "damage")[]; finished: boolean }`
-    ลำดับ: `dtSec = Math.max(0, (now - state.now) / 1000)`; เลื่อน `obj.y += WALL_FALL_SPEED * dtSec`; ลบตัวที่ `y > 1.05`; spawn ที่ `nextSpawnAt <= now` (`kind = rng() < WALL_DAMAGE_CHANCE ? "damage" : "point"`, `x = 0.1 + rng()*0.8`, `y = 0`); ชนเมื่อมี joint ระยะ ≤ `HIT_RADIUS` → ลบ + events.push(kind) + point: `score += 10`, damage: `hearts -= 1`; `finished = hearts <= 0 || now >= endsAt`; ห้าม mutate state เดิม
+    ลำดับ: `dtSec = Math.max(0, (now - state.now) / 1000)`; เลื่อน `obj.y += WALL_FALL_SPEED * dtSec`; ลบตัวที่ `y > 1.05`; spawn ที่ `nextSpawnAt <= now` (`kind = rng() < WALL_DAMAGE_CHANCE ? "damage" : "point"`, `x = 0.1 + rng()*0.8`, `y = 0`); ชนเมื่อมี joint ระยะ ≤ `HIT_RADIUS` → ลบ + events.push(kind) + point: `score += 10`, damage: `hearts -= 1`; `finished = hearts <= 0 || now >= endsAt`; **spawn/ชนเฉพาะเมื่อยังไม่จบ** — ถ้า `now >= endsAt` หรือ `hearts <= 0`: ไม่ spawn เพิ่ม/ไม่คิดชนเพิ่ม, คืน state ที่ `finished: true` (อัปเดต `now`); ห้าม mutate state เดิม
 
 - [ ] **Step 1: เขียนเทสต์**
 ```ts
@@ -226,9 +226,10 @@ it("hand inside radius swats, outside misses", () => {
   expect(hit.state.mosquitoes).toHaveLength(0);
 });
 it("expires after lifetime", () => {
-  const s = tickMosquito(createMosquitoState(0), 0, [], () => 0.5).state;
-  const after = tickMosquito(s, 4100, []);
-  expect(after.state.mosquitoes).toHaveLength(0);
+  const s = tickMosquito(createMosquitoState(0), 0, [], () => 0.5).state; // id 1 diesAt 4000
+  const after = tickMosquito(s, 4001, [], () => 0.5);
+  expect(after.state.mosquitoes.some((m) => m.id === 1)).toBe(false);
+  expect(after.state.mosquitoes.map((m) => m.id)).toEqual([2, 3]); // spawned at 2000 and 4000
 });
 it("finishes at round end and stops spawning", () => {
   const s = createMosquitoState(0);
@@ -254,7 +255,7 @@ it("spawns with rng: 0.9 -> point at x=0.82", () => {
   expect(r.state.objects).toEqual([{ id: 1, kind: "point", x: 0.82, y: 0 }]);
 });
 it("collects point (+10) and takes damage (-1 heart)", () => {
-  const s = { ...createWallState(0), now: 100, objects: [{ id: 1, kind: "point" as const, x: 0.5, y: 0.5 }, { id: 2, kind: "damage" as const, x: 0.3, y: 0.3 }] };
+  const s = { ...createWallState(0), now: 100, nextSpawnAt: 1e9, objects: [{ id: 1, kind: "point" as const, x: 0.5, y: 0.5 }, { id: 2, kind: "damage" as const, x: 0.3, y: 0.3 }] };
   const r = tickWall(s, 100, [{ x: 0.5, y: 0.52 }, { x: 0.3, y: 0.3 }]);
   expect(r.state.score).toBe(10);
   expect(r.state.hearts).toBe(WALL_HEARTS - 1);
@@ -267,9 +268,9 @@ it("falls at WALL_FALL_SPEED and despawns past the bottom", () => {
   expect(r.state.objects).toHaveLength(0); // 0.9 + 0.35 = 1.25 > 1.05 ... same tick
 });
 it("three damage hits end the game", () => {
-  let s = createWallState(0);
+  let s = { ...createWallState(0), nextSpawnAt: 1e9 };
   for (let i = 0; i < 3; i++) {
-    s = { ...s, now: i * 100, objects: [{ id: 99 + i, kind: "damage", x: 0.5, y: 0.5 }] };
+    s = { ...s, now: i * 100, objects: [{ id: 99 + i, kind: "damage" as const, x: 0.5, y: 0.5 }] };
     const r = tickWall(s, i * 100, [{ x: 0.5, y: 0.5 }]);
     s = r.state;
     if (i < 2) expect(r.finished).toBe(false);
