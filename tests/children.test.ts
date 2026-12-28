@@ -18,6 +18,12 @@ describe("children", () => {
     expect(await listChildren(u2)).toHaveLength(0);
     expect(c.child_nickname).toBe("ชาย");
   });
+  it("update own child persists", async () => {
+    const c = await createChild(u1, input);
+    const updated = await updateChild(u1, c.child_id, { ...input, child_nickname: "ใหม่" });
+    expect(updated?.child_nickname).toBe("ใหม่");
+    expect((await getChild(u1, c.child_id))?.child_nickname).toBe("ใหม่");
+  });
   it("other teacher cannot read or update", async () => {
     const c = await createChild(u1, input);
     expect(await getChild(u2, c.child_id)).toBeNull();

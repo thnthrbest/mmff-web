@@ -21,7 +21,7 @@ export default function ChildForm({ action, initial }: Props) {
     ) : null;
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} noValidate className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm">
         ชื่อ-สกุล
         <input name="child_name" defaultValue={initial?.child_name} className={inputClass} />

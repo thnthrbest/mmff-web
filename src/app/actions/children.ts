@@ -20,7 +20,7 @@ function validationError(error: ZodError): ChildFormState {
   )) {
     if (messages?.[0]) fields[name] = messages[0];
   }
-  return { fieldErrors: fields, error: formErrors[0] ?? Object.values(fields)[0] };
+  return { fieldErrors: fields, ...(formErrors[0] ? { error: formErrors[0] } : {}) };
 }
 
 export async function createChildAction(

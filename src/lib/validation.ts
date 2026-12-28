@@ -20,9 +20,9 @@ export const childSchema = z.object({
 export type ChildInput = z.infer<typeof childSchema>;
 
 export const registerSchema = z.object({
-  teacher_code: z.string().trim().min(1, "กรุณากรอกรหัสครู"),
-  username: z.string().trim().min(1, "กรุณากรอกชื่อผู้ใช้"),
-  classroom: z.string().trim().min(1, "กรุณากรอกห้องเรียน"),
+  teacher_code: z.string().trim().min(1, "กรุณากรอกรหัสครู").max(20, "รหัสครูไม่เกิน 20 ตัวอักษร"),
+  username: z.string().trim().min(1, "กรุณากรอกชื่อผู้ใช้").max(50, "ชื่อครูไม่เกิน 50 ตัวอักษร"),
+  classroom: z.string().trim().min(1, "กรุณากรอกห้องเรียน").max(10, "ห้องเรียนไม่เกิน 10 ตัวอักษร"),
   password: z.string().min(6, "รหัสผ่าน 6–72 ตัวอักษร").max(72, "รหัสผ่าน 6–72 ตัวอักษร"),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -34,7 +34,7 @@ const partScore = z.coerce
   .max(100, "คะแนนต้องอยู่ระหว่าง 0–100");
 
 export const gameSchema = z.object({
-  game_name: z.string().trim().min(1, "กรุณากรอกชื่อเกม"),
+  game_name: z.string().trim().min(1, "กรุณากรอกชื่อเกม").max(50, "ชื่อเกมไม่เกิน 50 ตัวอักษร"),
   game_description: z.string().trim(),
   part1: partScore,
   part2: partScore,

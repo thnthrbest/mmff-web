@@ -30,6 +30,14 @@ describe("registerSchema", () => {
     expect(registerSchema.safeParse({ ...reg, password: "12345" }).success).toBe(false);
     expect(registerSchema.safeParse({ ...reg, password: "x".repeat(73) }).success).toBe(false);
   });
+  it("column max lengths", () => {
+    expect(registerSchema.safeParse({ ...reg, teacher_code: "x".repeat(20) }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...reg, teacher_code: "x".repeat(21) }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...reg, username: "x".repeat(50) }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...reg, username: "x".repeat(51) }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...reg, classroom: "x".repeat(10) }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...reg, classroom: "x".repeat(11) }).success).toBe(false);
+  });
 });
 describe("gameSchema", () => {
   const game = { game_name: "ยุง", game_description: "ตบยุง", part1: 20, part2: 20, part3: 20, part4: 20, part5: 20 };
@@ -37,5 +45,9 @@ describe("gameSchema", () => {
   it("rejects -1 and 101", () => {
     expect(gameSchema.safeParse({ ...game, part1: -1 }).success).toBe(false);
     expect(gameSchema.safeParse({ ...game, part5: 101 }).success).toBe(false);
+  });
+  it("game_name max 50", () => {
+    expect(gameSchema.safeParse({ ...game, game_name: "x".repeat(50) }).success).toBe(true);
+    expect(gameSchema.safeParse({ ...game, game_name: "x".repeat(51) }).success).toBe(false);
   });
 });
